@@ -97,6 +97,39 @@ def is_safe_public_url(url: str) -> bool:
     return True
 
 
+def safe_get(
+    url: str,
+    *,
+    headers: Optional[Dict[str, str]] = None,
+    timeout: int = 10,
+    max_redirects: int = MAX_REDIRECTS,
+) -> requests.Response:
+    """Issue a GET request after validating the URL and every redirect target."""
+    current = url
+    redirects = 0
+    while redirects <= max_redirects:
+        if not is_safe_public_url(current):
+            msg = "非法或不被允许的资源地址" if redirects == 0 else "重定向目标不被允许"
+            raise ValueError(msg)
+
+        resp = requests.get(
+            current,
+            headers=headers,
+            timeout=timeout,
+            allow_redirects=False,
+        )
+        if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
+            next_url = urljoin(current, resp.headers["Location"])
+            resp.close()
+            current = next_url
+            redirects += 1
+            continue
+
+        return resp
+
+    raise ValueError("重定向次数过多")
+
+
 def fetch_media_stream(
     url: str,
     *,

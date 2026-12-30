@@ -15,6 +15,7 @@ from typing import Dict
 import requests
 
 from .diagnostics import parse_log, short_text
+from .media_fetch import safe_get
 
 logger = logging.getLogger(__name__)
 
@@ -99,7 +100,7 @@ def extract_generic_media(share_text: str) -> Dict[str, str]:
     parse_log(logger, "通用解析开始：分享链接=%s", short_text(share_url))
 
     step = time.perf_counter()
-    response = requests.get(share_url, headers=GENERIC_HEADERS, timeout=10, allow_redirects=True)
+    response = safe_get(share_url, headers=GENERIC_HEADERS, timeout=10)
     response.raise_for_status()
     parse_log(
         logger,

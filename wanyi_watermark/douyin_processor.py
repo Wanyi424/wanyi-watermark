@@ -15,6 +15,7 @@ import dashscope
 from mcp.server.fastmcp import Context
 
 from .diagnostics import parse_log, short_text
+from .media_fetch import safe_get
 
 # 请求头，模拟移动端访问
 HEADERS = {
@@ -62,7 +63,7 @@ class DouyinProcessor:
 
         step = time.perf_counter()
         parse_log(logger, "抖音统一解析开始请求短链接并跟随重定向")
-        share_response = requests.get(share_url, headers=HEADERS, timeout=10, allow_redirects=True)
+        share_response = safe_get(share_url, headers=HEADERS, timeout=10)
         parse_log(
             logger,
             "抖音统一解析短链接请求完成：HTTP %s，最终地址=%s，HTML长度=%d",
@@ -172,7 +173,7 @@ class DouyinProcessor:
 
         t1 = time.perf_counter()
         parse_log(logger, "抖音视频开始请求短链接并跟随重定向")
-        share_response = requests.get(share_url, headers=HEADERS, timeout=10, allow_redirects=True)
+        share_response = safe_get(share_url, headers=HEADERS, timeout=10)
         parse_log(
             logger,
             "抖音视频短链接请求完成：HTTP %s，最终地址=%s",
@@ -295,7 +296,7 @@ class DouyinProcessor:
         # 第一次请求：短链接重定向
         t1 = time.perf_counter()
         parse_log(logger, "抖音图文开始请求短链接并跟随重定向")
-        share_response = requests.get(share_url, headers=HEADERS, timeout=10, allow_redirects=True)
+        share_response = safe_get(share_url, headers=HEADERS, timeout=10)
         parse_log(
             logger,
             "抖音图文短链接请求完成：HTTP %s，最终地址=%s，HTML长度=%d",
