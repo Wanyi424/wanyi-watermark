@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlparse
 import requests
 
 from .diagnostics import parse_log, short_text
+from .media_fetch import safe_get
 
 
 # 专用于小红书页面抓取的 UA（桌面端优先，可避免强制 App 跳转）
@@ -157,7 +158,7 @@ class XiaohongshuProcessor:
         # 先尝试桌面 UA
         step = time.perf_counter()
         parse_log(logger, "小红书页面开始请求桌面 UA：%s", short_text(url))
-        resp = requests.get(url, headers=HEADERS_XHS_PC, timeout=self.timeout, allow_redirects=True)
+        resp = safe_get(url, headers=HEADERS_XHS_PC, timeout=self.timeout)
         parse_log(
             logger,
             "小红书桌面 UA 请求完成：HTTP %s，最终地址=%s，HTML长度=%d",
@@ -170,7 +171,7 @@ class XiaohongshuProcessor:
         if resp.status_code >= 500 or not resp.text:
             step = time.perf_counter()
             parse_log(logger, "小红书桌面 UA 结果不可用，开始移动 UA 回退")
-            resp = requests.get(url, headers=HEADERS_XHS_MOBILE, timeout=self.timeout, allow_redirects=True)
+            resp = safe_get(url, headers=HEADERS_XHS_MOBILE, timeout=self.timeout)
             parse_log(
                 logger,
                 "小红书移动 UA 回退完成：HTTP %s，最终地址=%s，HTML长度=%d",
